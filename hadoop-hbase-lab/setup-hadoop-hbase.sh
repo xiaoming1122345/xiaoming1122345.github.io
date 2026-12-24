@@ -37,7 +37,11 @@ if [ ! -x "$JAVA_HOME/bin/java" ]; then
     wget -c -O "$DOWNLOAD_DIR/jdk8.tar.gz" \
       "https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz"
   fi
-  JDK_TOP="$(tar -tzf "$DOWNLOAD_DIR/jdk8.tar.gz" | head -1 | cut -d/ -f1)"
+  JDK_TOP="$( (tar -tzf "$DOWNLOAD_DIR/jdk8.tar.gz" | head -1 | cut -d/ -f1) 2>/dev/null || true )"
+  if [ -z "$JDK_TOP" ]; then
+    echo "JDK 压缩包损坏或无法读取，请删除 $DOWNLOAD_DIR/jdk8.tar.gz 后重跑脚本" >&2
+    exit 1
+  fi
   sudo mkdir -p /usr/lib/jvm
   sudo tar -xzf "$DOWNLOAD_DIR/jdk8.tar.gz" -C /usr/lib/jvm
   sudo ln -sfn "/usr/lib/jvm/$JDK_TOP" "$JAVA_HOME"
