@@ -13,41 +13,37 @@
 
 关键修正：截图里的 Hadoop 3.1.3 教程不适合配 HBase 2.5.4。这里统一用 Hadoop 3.3.5。
 
-## 1. 远程控制
+## 1. 远程控制：Tailscale + SSH
 
-### 临时共享终端：tmate
-
-不用注册、不用公网 IP；它共享同一个终端，适合朋友协助完成这次实验。
+推荐 Tailscale + openssh-server。不用公网 IP，也不用手动做 frp/Cloudflare 内网穿透。
 
 朋友 Linux 上执行：
 
 ```bash
 sudo apt update
-sudo apt install -y tmate
-tmate
+sudo apt install -y openssh-server curl
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo systemctl enable --now ssh
+sudo tailscale up
 ```
 
-进入 tmate 界面后执行：
+`sudo tailscale up` 会输出一个登录链接。把链接发给控制端，用同一个 GitHub/Microsoft 账号授权登录；朋友机器就会加入同一个 Tailscale 网络。然后执行：
 
 ```bash
-tmate show-messages
+tailscale ip -4
 ```
 
-输出里找以 `ssh` 开头、`@...tmate.io` 结尾的一整串，发给控制端。控制端在 PowerShell/Linux/macOS 终端中原样执行即可。
-
-注意：这串地址就是临时钥匙，不要公开发送。结束后在朋友机器执行：
-
-```bash
-tmate kill-server
-```
-
-### 长期独立控制：Tailscale + SSH
-
-如果以后要反复登录，建议 Tailscale + openssh-server。朋友机器单独建临时账号：
+会得到 `100.x.x.x` 地址。建议不要用朋友本人的账号密码，单独建临时账号：
 
 ```bash
 sudo adduser labuser
 sudo usermod -aG sudo labuser   # 只有需要安装软件时才给 sudo
+```
+
+控制端 Windows 安装 Tailscale 并登录同一账号，然后在 PowerShell 执行：
+
+```powershell
+ssh labuser@100.x.x.x
 ```
 
 做完实验删除账号：
@@ -55,6 +51,8 @@ sudo usermod -aG sudo labuser   # 只有需要安装软件时才给 sudo
 ```bash
 sudo deluser --remove-home labuser
 ```
+
+补充：tmate 曾经是免注册临时共享终端方案，但目前其公共服务域名无法解析，本手册不再推荐。
 
 ## 2. 一键安装 Hadoop + HBase
 
