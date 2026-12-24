@@ -93,6 +93,15 @@ if [ ! -x "$HADOOP_HOME/bin/hadoop" ]; then
     sudo mv "/usr/local/hadoop-$HADOOP_VERSION" "$HADOOP_HOME"
   fi
   sudo chown -R "$USER_NAME:$USER_NAME" "$HADOOP_HOME"
+else
+  INSTALLED_HADOOP_VERSION="$("$HADOOP_HOME/bin/hadoop" version 2>/dev/null | sed -n '1s/^Hadoop //p')"
+  case "$INSTALLED_HADOOP_VERSION" in
+    3.3.*) echo "检测到已安装 Hadoop $INSTALLED_HADOOP_VERSION，继续使用" ;;
+    *)
+      echo "已存在 /usr/local/hadoop，但版本是 '$INSTALLED_HADOOP_VERSION'，不是兼容的 3.3.x。请先备份/移走后重跑。" >&2
+      exit 1
+      ;;
+  esac
 fi
 
 echo "==> 配置 Hadoop 伪分布式"
@@ -178,6 +187,15 @@ if [ ! -x "$HBASE_HOME/bin/hbase" ]; then
     sudo mv "/usr/local/hbase-$HBASE_VERSION" "$HBASE_HOME"
   fi
   sudo chown -R "$USER_NAME:$USER_NAME" "$HBASE_HOME"
+else
+  INSTALLED_HBASE_VERSION="$("$HBASE_HOME/bin/hbase" version 2>/dev/null | sed -n '1s/^HBase //p')"
+  case "$INSTALLED_HBASE_VERSION" in
+    2.5.*) echo "检测到已安装 HBase $INSTALLED_HBASE_VERSION，继续使用" ;;
+    *)
+      echo "已存在 /usr/local/hbase，但版本是 '$INSTALLED_HBASE_VERSION'，不是实验要求的 2.5.x。请先备份/移走后重跑。" >&2
+      exit 1
+      ;;
+  esac
 fi
 
 echo "==> 配置 HBase 伪分布式"
