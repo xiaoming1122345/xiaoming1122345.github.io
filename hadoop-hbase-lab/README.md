@@ -238,6 +238,7 @@ get 'teacher','91001',{COLUMN=>'username',VERSIONS=>5}
 | `namenode is running as process ...` | 机器已有旧 Hadoop 进程；先 `jps` 确认，再按 PID 停止旧进程并删除 `/tmp/hadoop-用户名-*.pid` |
 | `无法获得锁 /var/lib/dpkg/lock-frontend` | 通常是系统自动更新正在运行；等几分钟重试，不要直接删除锁文件 |
 | HBase shell 开头显示 2.2.2 | 机器有旧版 HBase；先停止并备份 `/usr/local/hbase`，安装/解压 2.5.4 后再启动 |
+| `ServerNotRunningYet` / `No meta znode`，master 日志有 `object is not an instance of declaring class` | AsyncFS WAL 与 Hadoop patch 版本不兼容；在 `hbase-site.xml` 设置 `hbase.wal.provider=filesystem` 后重启 HBase |
 | HBase shell 反复报 `localhost/127.0.0.1:2181 连接被拒绝` | 内置 ZooKeeper 没起来或数据损坏；停 HBase 后清理 `/tmp/hbase-用户名/zookeeper` 和 pid 文件，再重启 |
 | HMaster 启动后消失或报 hsync | 确认 `hbase-site.xml` 里 `hbase.unsafe.stream.capability.enforce=false` |
 | 自己电脑打不开 `localhost:9870` | 这个 localhost 指朋友机器；用 SSH 端口转发，或在朋友机器浏览器打开 |

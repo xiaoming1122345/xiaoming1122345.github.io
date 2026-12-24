@@ -214,6 +214,10 @@ cat > "$HBASE_HOME/conf/hbase-site.xml" <<'EOF'
     <name>hbase.unsafe.stream.capability.enforce</name>
     <value>false</value>
   </property>
+  <property>
+    <name>hbase.wal.provider</name>
+    <value>filesystem</value>
+  </property>
 </configuration>
 EOF
 
