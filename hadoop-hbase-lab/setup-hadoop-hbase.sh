@@ -128,6 +128,34 @@ cat > "$HADOOP_HOME/etc/hadoop/hdfs-site.xml" <<'EOF'
 </configuration>
 EOF
 
+cat > "$HADOOP_HOME/etc/hadoop/mapred-site.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>mapreduce.framework.name</name>
+    <value>yarn</value>
+  </property>
+  <property>
+    <name>mapreduce.application.classpath</name>
+    <value>/usr/local/hadoop/share/hadoop/mapreduce/*:/usr/local/hadoop/share/hadoop/mapreduce/lib/*</value>
+  </property>
+</configuration>
+EOF
+
+cat > "$HADOOP_HOME/etc/hadoop/yarn-site.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>yarn.nodemanager.aux-services</name>
+    <value>mapreduce_shuffle</value>
+  </property>
+  <property>
+    <name>yarn.resourcemanager.hostname</name>
+    <value>localhost</value>
+  </property>
+</configuration>
+EOF
+
 if ! grep -qF 'export JAVA_HOME=/usr/lib/jvm/jdk8' "$HADOOP_HOME/etc/hadoop/hadoop-env.sh"; then
   printf '\nexport JAVA_HOME=/usr/lib/jvm/jdk8\n' >> "$HADOOP_HOME/etc/hadoop/hadoop-env.sh"
 fi

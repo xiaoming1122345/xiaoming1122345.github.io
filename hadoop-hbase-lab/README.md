@@ -233,6 +233,7 @@ get 'teacher','91001',{COLUMN=>'username',VERSIONS=>5}
 | `Error: JAVA_HOME is not set` | 执行 `source ~/.bashrc`；仍报错就检查 `hadoop-env.sh` 和 `hbase-env.sh` 里的 `JAVA_HOME` |
 | `ssh localhost` 仍要密码 | 公钥没写入 `~/.ssh/authorized_keys`，或 `.ssh` 权限不对；可重跑安装脚本 |
 | `Output directory already exists` | 执行 `hdfs dfs -rm -r output` 后重跑 |
+| `找不到或无法加载主类 org.apache.hadoop.mapreduce.v2.app.MRAppMaster` | YARN 缺少 MapReduce classpath；按手册配置 `mapred-site.xml` 后重启 `stop-yarn.sh && start-yarn.sh` |
 | `jps` 没有 NameNode/DataNode | 看 `/usr/local/hadoop/logs` 下最新 `.log` 文件末尾；不要随便重新格式化，格式化会清空 HDFS |
 | `namenode is running as process ...` | 机器已有旧 Hadoop 进程；先 `jps` 确认，再按 PID 停止旧进程并删除 `/tmp/hadoop-用户名-*.pid` |
 | `无法获得锁 /var/lib/dpkg/lock-frontend` | 通常是系统自动更新正在运行；等几分钟重试，不要直接删除锁文件 |
