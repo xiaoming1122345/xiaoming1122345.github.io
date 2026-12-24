@@ -5,7 +5,7 @@ HADOOP_VERSION="3.3.5"
 HBASE_VERSION="2.5.4"
 HADOOP_HOME="/usr/local/hadoop"
 HBASE_HOME="/usr/local/hbase"
-JAVA_HOME="/usr/lib/jvm/corretto-8"
+JAVA_HOME="/usr/lib/jvm/jdk8"
 USER_NAME="$(id -un)"
 DOWNLOAD_DIR="$HOME/hadoop-hbase-downloads"
 
@@ -29,13 +29,17 @@ fi
 chmod 600 "$HOME/.ssh/authorized_keys"
 ssh-keyscan -H localhost 127.0.0.1 >> "$HOME/.ssh/known_hosts" 2>/dev/null || true
 
-echo "==> 安装 Amazon Corretto JDK 8"
+echo "==> 安装 JDK 8"
 if [ ! -x "$JAVA_HOME/bin/java" ]; then
-  wget -c -O "$DOWNLOAD_DIR/corretto8.tar.gz" \
-    "https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz"
-  JDK_TOP="$(tar -tzf "$DOWNLOAD_DIR/corretto8.tar.gz" | head -1 | cut -d/ -f1)"
+  if ! wget -c -O "$DOWNLOAD_DIR/jdk8.tar.gz" \
+    "https://mirrors.tuna.tsinghua.edu.cn/Adoptium/8/jdk/x64/linux/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz"; then
+    rm -f "$DOWNLOAD_DIR/jdk8.tar.gz"
+    wget -c -O "$DOWNLOAD_DIR/jdk8.tar.gz" \
+      "https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz"
+  fi
+  JDK_TOP="$(tar -tzf "$DOWNLOAD_DIR/jdk8.tar.gz" | head -1 | cut -d/ -f1)"
   sudo mkdir -p /usr/lib/jvm
-  sudo tar -xzf "$DOWNLOAD_DIR/corretto8.tar.gz" -C /usr/lib/jvm
+  sudo tar -xzf "$DOWNLOAD_DIR/jdk8.tar.gz" -C /usr/lib/jvm
   sudo ln -sfn "/usr/lib/jvm/$JDK_TOP" "$JAVA_HOME"
 fi
 
@@ -43,7 +47,7 @@ echo "==> 写入环境变量"
 if ! grep -qF '# >>> hadoop-hbase-lab >>>' "$HOME/.bashrc"; then
   cat >> "$HOME/.bashrc" <<'EOF'
 # >>> hadoop-hbase-lab >>>
-export JAVA_HOME=/usr/lib/jvm/corretto-8
+export JAVA_HOME=/usr/lib/jvm/jdk8
 export HADOOP_HOME=/usr/local/hadoop
 export HBASE_HOME=/usr/local/hbase
 export HADOOP_COMMON_LIB_NATIVE_DIR=$HADOOP_HOME/lib/native
@@ -103,8 +107,8 @@ cat > "$HADOOP_HOME/etc/hadoop/hdfs-site.xml" <<'EOF'
 </configuration>
 EOF
 
-if ! grep -qF 'export JAVA_HOME=/usr/lib/jvm/corretto-8' "$HADOOP_HOME/etc/hadoop/hadoop-env.sh"; then
-  printf '\nexport JAVA_HOME=/usr/lib/jvm/corretto-8\n' >> "$HADOOP_HOME/etc/hadoop/hadoop-env.sh"
+if ! grep -qF 'export JAVA_HOME=/usr/lib/jvm/jdk8' "$HADOOP_HOME/etc/hadoop/hadoop-env.sh"; then
+  printf '\nexport JAVA_HOME=/usr/lib/jvm/jdk8\n' >> "$HADOOP_HOME/etc/hadoop/hadoop-env.sh"
 fi
 
 if [ ! -d "$HADOOP_HOME/tmp/dfs/name/current" ]; then
@@ -150,7 +154,7 @@ if ! grep -qF '# >>> hadoop-hbase-lab hbase-env >>>' "$HBASE_HOME/conf/hbase-env
   cat >> "$HBASE_HOME/conf/hbase-env.sh" <<'EOF'
 
 # >>> hadoop-hbase-lab hbase-env >>>
-export JAVA_HOME=/usr/lib/jvm/corretto-8
+export JAVA_HOME=/usr/lib/jvm/jdk8
 export HBASE_CLASSPATH=/usr/local/hbase/conf
 export HBASE_MANAGES_ZK=true
 # <<< hadoop-hbase-lab hbase-env <<<

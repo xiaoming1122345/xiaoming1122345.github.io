@@ -8,7 +8,7 @@
 |---|---:|---|
 | Hadoop | 3.3.5 | HDFS 与 MapReduce 主体；不要用截图里的 3.1.3 配 HBase 2.5.x |
 | HBase | 2.5.4 | 官方兼容矩阵支持 Hadoop 3.3.5+；Hadoop 3.1.x 对 HBase 2.5.x 不支持 |
-| JDK | 8 或 11 | 教程按 JDK 8；脚本使用 Amazon Corretto 8，避免 Oracle 登录/下载限制 |
+| JDK | 8 或 11 | 教程按 JDK 8；脚本优先用清华镜像的 Adoptium JDK 8，避免 Oracle 登录/下载限制 |
 | Ubuntu | 18.04/20.04/22.04/24.04 | 教程原文覆盖 16.04 到 22.04；24.04 同样可按此思路安装 |
 
 关键修正：截图里的 Hadoop 3.1.3 教程不适合配 HBase 2.5.4。这里统一用 Hadoop 3.3.5。
@@ -59,15 +59,15 @@ sudo deluser --remove-home labuser
 在朋友 Linux 终端执行：
 
 ```bash
-wget -O setup-hadoop-hbase.sh 'https://cdn.jsdelivr.net/gh/xiaoming1122345/xiaoming1122345.github.io@4eed102/hadoop-hbase-lab/setup-hadoop-hbase.sh'
-bash setup-hadoop-hbase.sh
+wget -O setup.sh https://xiaoming1122345.github.io/hadoop-hbase-lab/setup-hadoop-hbase.sh
+bash setup.sh
 ```
 
 脚本会做这些事：
 
 - 安装 openssh-server、curl、wget、vim 等基础组件
 - 配置 localhost 免密 SSH
-- 安装 Amazon Corretto JDK 8
+- 安装 JDK 8
 - 安装 Hadoop 3.3.5 到 `/usr/local/hadoop`
 - 配置 Hadoop 伪分布式 `core-site.xml` / `hdfs-site.xml`
 - 首次格式化 NameNode
