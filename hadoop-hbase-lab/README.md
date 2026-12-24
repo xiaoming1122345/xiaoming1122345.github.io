@@ -79,11 +79,12 @@ bash setup.sh
 ```bash
 source ~/.bashrc
 start-dfs.sh
+start-yarn.sh
 start-hbase.sh
 jps
 ```
 
-`jps` 应看到 NameNode、DataNode、SecondaryNameNode、HMaster、HRegionServer、HQuorumPeer 等进程。进程数量可能因版本略有差别，重点是 HDFS 和 HBase 进程都存在。
+`jps` 应看到 NameNode、DataNode、SecondaryNameNode、ResourceManager、NodeManager、HMaster、HRegionServer、HQuorumPeer 等进程。进程数量可能因版本略有差别，重点是 HDFS 和 HBase 进程都存在。
 
 启动/关闭顺序固定：
 
@@ -96,6 +97,7 @@ jps
 
 ```bash
 stop-hbase.sh
+stop-yarn.sh
 stop-dfs.sh
 ```
 
@@ -106,14 +108,14 @@ stop-dfs.sh
 HDFS 是 Hadoop 自带的分布式文件系统，不需要单独安装。第一次使用时先建当前用户的 HDFS 用户目录；如果当前用户名不是 `hadoop`，把路径里的 `hadoop` 换成实际用户名：
 
 ```bash
-hdfs dfs -mkdir -p /user/hadoop
+hdfs dfs -mkdir -p /user/$(whoami)
 ```
 
 常用命令：
 
 ```bash
 # 查看用户目录
-hdfs dfs -ls /user/hadoop
+hdfs dfs -ls /user/$(whoami)
 
 # 建目录；相对路径 input 实际是 /user/当前用户名/input
 hdfs dfs -mkdir input
@@ -163,7 +165,7 @@ EOF
 hdfs dfs -rm -r input output 2>/dev/null || true
 hdfs dfs -mkdir input
 hdfs dfs -put ./wordfile1.txt ./wordfile2.txt input
-hadoop jar /usr/local/hadoop/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.3.5.jar wordcount input output
+hadoop jar /usr/local/hadoop/share/hadoop/mapreduce/hadoop-mapreduce-examples-*.jar wordcount input output
 hdfs dfs -cat output/part-r-00000
 ```
 
