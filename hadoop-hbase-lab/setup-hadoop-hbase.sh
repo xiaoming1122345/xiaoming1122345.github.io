@@ -186,6 +186,7 @@ echo
 echo "安装完成。现在执行："
 echo "  source ~/.bashrc"
 echo "  start-dfs.sh"
+echo "  start-yarn.sh"
 echo "  start-hbase.sh"
 echo "  jps"
 echo "应看到 NameNode、DataNode、SecondaryNameNode、HMaster/HRegionServer/HQuorumPeer 等进程。"
