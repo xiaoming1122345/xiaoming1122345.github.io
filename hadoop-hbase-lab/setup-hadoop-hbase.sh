@@ -11,9 +11,22 @@ DOWNLOAD_DIR="$HOME/hadoop-hbase-downloads"
 
 mkdir -p "$DOWNLOAD_DIR"
 
+apt_retry() {
+  local attempts=0
+  until sudo "$@"; do
+    attempts=$((attempts + 1))
+    if [ "$attempts" -ge 60 ]; then
+      echo "apt 命令多次失败：$*" >&2
+      return 1
+    fi
+    echo "apt/dpkg 正被占用或网络暂时失败，5 秒后重试..."
+    sleep 5
+  done
+}
+
 echo "==> 安装基础组件"
-sudo apt-get update
-sudo apt-get install -y curl wget tar vim openssh-server ca-certificates
+apt_retry apt-get update
+apt_retry apt-get install -y curl wget tar vim openssh-server ca-certificates
 sudo systemctl enable --now ssh 2>/dev/null || true
 
 echo "==> 配置 localhost 免密 SSH"
