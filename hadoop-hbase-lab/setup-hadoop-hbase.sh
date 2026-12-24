@@ -25,8 +25,12 @@ apt_retry() {
 }
 
 echo "==> 安装基础组件"
-apt_retry apt-get update
-apt_retry apt-get install -y curl wget tar vim openssh-server ca-certificates
+if dpkg -s curl wget tar vim openssh-server ca-certificates >/dev/null 2>&1; then
+  echo "基础组件已安装，跳过 apt"
+else
+  apt_retry apt-get update
+  apt_retry apt-get install -y curl wget tar vim openssh-server ca-certificates
+fi
 sudo systemctl enable --now ssh 2>/dev/null || true
 
 echo "==> 配置 localhost 免密 SSH"
